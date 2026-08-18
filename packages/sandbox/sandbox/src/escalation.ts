@@ -164,10 +164,10 @@ export async function approveEscalation<A, C>(request: EscalationRequest, approv
     // the escalation fields are pure noise here and the model can only get
     // unstuck by dropping them. Say so explicitly instead of returning the
     // bare "not strictly wider" text the model keeps re-tripping over.
-    const alreadyWidest = effectiveMode === 'danger-full-access'
+    const alreadyWidest = (WIDER_MODES[effectiveMode] ?? []).length === 0
     throw new Error(
       alreadyWidest
-        ? `sandbox escalation to "${mode}" is not strictly wider than this call's current "${effectiveMode}" mode; "${effectiveMode}" is already the widest mode — omit sandbox_permissions and justification and run the command as-is`
+        ? `sandbox escalation to "${mode}" is not strictly wider than this call's current "${effectiveMode}" mode; "${effectiveMode}" is already the widest mode — omit sandbox_permissions and justification and run the ${subject} as-is`
         : `sandbox escalation to "${mode}" is not strictly wider than this call's current "${effectiveMode}" mode`,
     )
   }

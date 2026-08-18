@@ -95,7 +95,7 @@ describe('approveEscalation', () => {
     const seen: unknown[] = []
     const spy = ingredients({ approver: approver('allowed-once', r => seen.push(r)) })
     await expect(approveEscalation(
-      req({ requestedMode: 'danger-full-access', effectiveMode: 'danger-full-access' as never }),
+      req({ requestedMode: 'danger-full-access', effectiveMode: 'danger-full-access' }),
       spy,
     )).rejects.toThrow(/already the widest mode.*omit sandbox_permissions and justification and run the command as-is/)
     expect(seen).toEqual([])
