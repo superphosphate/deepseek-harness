@@ -160,7 +160,16 @@ export async function approveEscalation<A, C>(request: EscalationRequest, approv
   // deliberately not a schema constraint (the enum is the closed target
   // vocabulary; the effective mode is per-call truth).
   if (!(WIDER_MODES[effectiveMode] ?? []).includes(mode as SandboxMode)) {
-    throw new Error(`sandbox escalation to "${mode}" is not strictly wider than this call's current "${effectiveMode}" mode`)
+    // When the call already runs at the widest mode there is no wider target —
+    // the escalation fields are pure noise here and the model can only get
+    // unstuck by dropping them. Say so explicitly instead of returning the
+    // bare "not strictly wider" text the model keeps re-tripping over.
+    const alreadyWidest = effectiveMode === 'danger-full-access'
+    throw new Error(
+      alreadyWidest
+        ? `sandbox escalation to "${mode}" is not strictly wider than this call's current "${effectiveMode}" mode; "${effectiveMode}" is already the widest mode — omit sandbox_permissions and justification and run the command as-is`
+        : `sandbox escalation to "${mode}" is not strictly wider than this call's current "${effectiveMode}" mode`,
+    )
   }
   if (approval.approver === undefined) {
     throw new Error(`sandbox escalation to "${mode}" requires approval, but no approval service is composed`)

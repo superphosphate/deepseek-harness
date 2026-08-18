@@ -91,6 +91,16 @@ describe('approveEscalation', () => {
     expect(seen).toEqual([])
   })
 
+  it('a request from the already-widest mode names the fix: drop the escalation fields', async () => {
+    const seen: unknown[] = []
+    const spy = ingredients({ approver: approver('allowed-once', r => seen.push(r)) })
+    await expect(approveEscalation(
+      req({ requestedMode: 'danger-full-access', effectiveMode: 'danger-full-access' as never }),
+      spy,
+    )).rejects.toThrow(/already the widest mode.*omit sandbox_permissions and justification and run the command as-is/)
+    expect(seen).toEqual([])
+  })
+
   it('a missing approval service and an agent-less call each fail closed with distinct text', async () => {
     await expect(approveEscalation(req(), ingredients({ approver: undefined }))).rejects.toThrow(/no approval service is composed/)
     await expect(approveEscalation(req(), ingredients({ agent: undefined }))).rejects.toThrow(/no agent to route it through/)
